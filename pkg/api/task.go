@@ -80,3 +80,20 @@ func updateTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, struct{}{})
 }
+
+// deleteTaskHandler обрабатывает DELETE /api/task?id=<идентификатор> — удаляет задачу.
+// При успехе возвращает {}.
+func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
+	id := r.FormValue("id")
+	if err := checkID(id); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	if err := db.DeleteTask(id); err != nil {
+		writeDBError(w, err, "удалить задачу")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, struct{}{})
+}

@@ -51,6 +51,31 @@ func UpdateTask(task *Task) error {
 	if err != nil {
 		return err
 	}
+	return checkAffected(res)
+}
+
+// UpdateDate меняет дату задачи с идентификатором id на next.
+// Если задачи нет, возвращает ErrNotFound.
+func UpdateDate(next string, id string) error {
+	res, err := db.Exec(`UPDATE scheduler SET date = ? WHERE id = ?`, next, id)
+	if err != nil {
+		return err
+	}
+	return checkAffected(res)
+}
+
+// DeleteTask удаляет задачу с идентификатором id.
+// Если задачи нет, возвращает ErrNotFound.
+func DeleteTask(id string) error {
+	res, err := db.Exec(`DELETE FROM scheduler WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	return checkAffected(res)
+}
+
+// checkAffected возвращает ErrNotFound, если запрос не затронул ни одной записи.
+func checkAffected(res sql.Result) error {
 	count, err := res.RowsAffected()
 	if err != nil {
 		return err
