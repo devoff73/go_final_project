@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+
+	"go_final_project/pkg/api"
 )
 
 const (
@@ -25,6 +27,7 @@ func Run() error {
 
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
+	api.Init(mux)
 
 	addr := fmt.Sprintf(":%d", port)
 	log.Printf("сервер запущен на порту %d", port)
