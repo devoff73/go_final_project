@@ -1,6 +1,13 @@
 package db
 
-import "strings"
+import (
+	"database/sql"
+	"errors"
+	"strings"
+)
+
+// ErrNotFound возвращается, если задача с указанным id не найдена.
+var ErrNotFound = errors.New("задача не найдена")
 
 // Task — задача планировщика.
 type Task struct {
@@ -19,6 +26,39 @@ func AddTask(task *Task) (int64, error) {
 		return 0, err
 	}
 	return res.LastInsertId()
+}
+
+// GetTask возвращает задачу по идентификатору.
+// Если задачи нет, возвращает ErrNotFound.
+func GetTask(id string) (*Task, error) {
+	query := `SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?`
+	var task Task
+	err := db.QueryRow(query, id).Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &task, nil
+}
+
+// UpdateTask обновляет все поля задачи с идентификатором task.ID.
+// Если задачи нет, возвращает ErrNotFound.
+func UpdateTask(task *Task) error {
+	query := `UPDATE scheduler SET date = ?, title = ?, comment = ?, repeat = ? WHERE id = ?`
+	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
+	if err != nil {
+		return err
+	}
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // Tasks возвращает не более limit ближайших задач, отсортированных по дате.
