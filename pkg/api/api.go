@@ -14,6 +14,7 @@ const dateFormat = "20060102"
 func Init(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/nextdate", nextDateHandler)
 	mux.HandleFunc("POST /api/task", addTaskHandler)
+	mux.HandleFunc("GET /api/tasks", tasksHandler)
 }
 
 // writeJSON сериализует data в JSON и отправляет его с кодом статуса status.
