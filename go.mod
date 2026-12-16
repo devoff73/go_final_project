@@ -3,6 +3,7 @@ module go_final_project
 go 1.24.0
 
 require (
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/stretchr/testify v1.12.1
 	modernc.org/sqlite v1.46.1

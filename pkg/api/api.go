@@ -13,12 +13,15 @@ const dateFormat = "20060102"
 // Init регистрирует обработчики API.
 func Init(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/nextdate", nextDateHandler)
-	mux.HandleFunc("POST /api/task", addTaskHandler)
-	mux.HandleFunc("GET /api/task", getTaskHandler)
-	mux.HandleFunc("PUT /api/task", updateTaskHandler)
-	mux.HandleFunc("DELETE /api/task", deleteTaskHandler)
-	mux.HandleFunc("POST /api/task/done", doneTaskHandler)
-	mux.HandleFunc("GET /api/tasks", tasksHandler)
+	mux.HandleFunc("POST /api/signin", signinHandler)
+
+	// Обработчики ниже требуют аутентификации, если задан TODO_PASSWORD.
+	mux.HandleFunc("POST /api/task", auth(addTaskHandler))
+	mux.HandleFunc("GET /api/task", auth(getTaskHandler))
+	mux.HandleFunc("PUT /api/task", auth(updateTaskHandler))
+	mux.HandleFunc("DELETE /api/task", auth(deleteTaskHandler))
+	mux.HandleFunc("POST /api/task/done", auth(doneTaskHandler))
+	mux.HandleFunc("GET /api/tasks", auth(tasksHandler))
 }
 
 // writeJSON сериализует data в JSON и отправляет его с кодом статуса status.
